@@ -1,0 +1,1 @@
+ALTER TABLE payroll_cfdis ADD COLUMN IF NOT EXISTS pdf_content text;

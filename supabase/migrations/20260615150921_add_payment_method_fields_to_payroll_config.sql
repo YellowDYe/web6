@@ -1,0 +1,3 @@
+ALTER TABLE payroll_config
+  ADD COLUMN IF NOT EXISTS metodo_pago text NOT NULL DEFAULT 'PUE',
+  ADD COLUMN IF NOT EXISTS forma_pago text NOT NULL DEFAULT '99';

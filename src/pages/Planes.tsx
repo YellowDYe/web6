@@ -1,0 +1,135 @@
+import React from 'react';
+import { useNavigate } from 'react-router-dom';
+import {
+  Calendar,
+  Truck,
+  Beef,
+  Receipt,
+  Percent,
+  Tag,
+  ArrowRight
+} from 'lucide-react';
+
+interface ModuleCardProps {
+  title: string;
+  description: string;
+  icon: React.ComponentType<{ className?: string }>;
+  path: string;
+  color: string;
+}
+
+const ModuleCard: React.FC<ModuleCardProps> = ({ title, description, icon: Icon, path, color }) => {
+  const navigate = useNavigate();
+
+  return (
+    <div 
+      className="bg-white rounded-2xl shadow-lg p-4 sm:p-6 lg:p-8 border border-gray-100 hover:shadow-xl transition-all duration-300 transform hover:scale-[1.02] lg:hover:scale-105 cursor-pointer group"
+      onClick={() => navigate(path)}
+    >
+      <div className="flex flex-col h-full">
+        <div className="flex-1">
+          <div className={`${color} w-12 h-12 sm:w-14 sm:h-14 lg:w-16 lg:h-16 rounded-2xl flex items-center justify-center mb-3 sm:mb-4 transition-transform duration-300 group-hover:scale-110`}>
+            <Icon className="w-6 h-6 sm:w-7 sm:h-7 lg:w-8 lg:h-8 text-white transition-transform duration-300" />
+          </div>
+          <h3 className="text-base sm:text-lg lg:text-xl font-semibold text-gray-900 font-poppins mb-2 sm:mb-3 leading-tight">
+            {title}
+          </h3>
+          <p className="text-sm sm:text-base lg:text-base text-gray-600 leading-relaxed line-clamp-3">
+            {description}
+          </p>
+        </div>
+        
+        <div className="flex justify-end mt-4 sm:mt-6">
+          <div className="bg-gray-100 group-hover:bg-primary-500 group-hover:text-white p-2 sm:p-3 rounded-full transition-all duration-300">
+            <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5 transition-transform duration-300 group-hover:translate-x-1" />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const Planes: React.FC = () => {
+  const navigate = useNavigate();
+
+  const modules = [
+    {
+      title: 'Planes Alimenticios',
+      description: 'Gestiona planes de alimentación y suscripciones de meal prep',
+      icon: Calendar,
+      path: '/productos/planes-alimenticios',
+      color: 'bg-primary-500'
+    },
+    {
+      title: 'Opciones de Envío',
+      description: 'Administra opciones y configuraciones de envío',
+      icon: Truck,
+      path: '/productos/envios',
+      color: 'bg-secondary-500'
+    },
+    {
+      title: 'Planes de Proteína',
+      description: 'Gestiona planes y opciones de proteínas disponibles',
+      icon: Beef,
+      path: '/productos/proteinas',
+      color: 'bg-accent-500'
+    },
+    {
+      title: 'Impuestos',
+      description: 'Administra tipos de impuestos y configuraciones fiscales',
+      icon: Receipt,
+      path: '/productos/impuestos',
+      color: 'bg-success-500'
+    },
+    {
+      title: 'Descuentos',
+      description: 'Gestiona descuentos y promociones para productos',
+      icon: Percent,
+      path: '/productos/descuentos',
+      color: 'bg-dark-600'
+    },
+    {
+      title: 'Cupones',
+      description: 'Administra cupones de descuento y códigos promocionales',
+      icon: Tag,
+      path: '/productos/cupones',
+      color: 'bg-purple-600'
+    }
+  ];
+
+  return (
+    <div className="min-h-full bg-gray-50">
+      {/* Header */}
+      <div className="bg-white shadow-sm border-b border-gray-200 mb-8">
+        <div className="px-4 sm:px-6 lg:px-8 py-4 sm:py-6">
+          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 font-poppins">
+            Productos
+          </h1>
+          <p className="text-sm sm:text-base text-gray-600 mt-1 sm:mt-2">
+            Gestiona todos los aspectos de tus productos y servicios
+          </p>
+        </div>
+      </div>
+
+      {/* Modules Grid */}
+      <div className="px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto">
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-6 lg:gap-8">
+            {modules.map((module, index) => (
+              <ModuleCard
+                key={index}
+                title={module.title}
+                description={module.description}
+                icon={module.icon}
+                path={module.path}
+                color={module.color}
+              />
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default Planes;

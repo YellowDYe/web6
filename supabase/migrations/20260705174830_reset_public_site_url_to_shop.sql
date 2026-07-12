@@ -1,0 +1,1 @@
+UPDATE cms_settings SET value = '{"url": "/shop"}', updated_at = NOW() WHERE setting_name = 'public_site_url';

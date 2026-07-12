@@ -1,0 +1,46 @@
+{
+  "timestamp": "2025-10-24T19:07:18.192Z",
+  "dryRun": false,
+  "statistics": {
+    "total": 4,
+    "successful": 0,
+    "failed": 4,
+    "skipped": 0,
+    "errors": [
+      {
+        "user": "victor.grigorow@gmail.com",
+        "error": "Database error creating new user"
+      },
+      {
+        "user": "yellowdyemx@gmail.com",
+        "error": "A user with this email address has already been registered"
+      },
+      {
+        "user": "jouvegas@gmail.com",
+        "error": "Database error creating new user"
+      },
+      {
+        "user": "eduardo.castillomonares@gmail.com",
+        "error": "Database error creating new user"
+      }
+    ]
+  },
+  "errors": [
+    {
+      "user": "victor.grigorow@gmail.com",
+      "error": "Database error creating new user"
+    },
+    {
+      "user": "yellowdyemx@gmail.com",
+      "error": "A user with this email address has already been registered"
+    },
+    {
+      "user": "jouvegas@gmail.com",
+      "error": "Database error creating new user"
+    },
+    {
+      "user": "eduardo.castillomonares@gmail.com",
+      "error": "Database error creating new user"
+    }
+  ]
+}

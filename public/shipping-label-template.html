@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Etiquetas de Envío - Hola Dieta</title>
+    <style>
+        /* Critical: Reset all browser defaults for accurate printing */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* Screen preview styles */
+        @media screen {
+            body {
+                font-family: Arial, sans-serif;
+                background-color: #f5f5f5;
+                padding: 20px;
+            }
+
+            .preview-container {
+                max-width: 1200px;
+                margin: 0 auto;
+            }
+
+            .preview-header {
+                background: white;
+                padding: 20px;
+                border-radius: 8px;
+                margin-bottom: 20px;
+                box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            }
+
+            .labels-grid {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+                gap: 20px;
+            }
+
+            .shipping-label {
+                width: 8in !important;
+                height: 11in !important;
+                background: white;
+                border: 2px solid #333;
+                border-radius: 8px;
+                overflow: hidden;
+                box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+                margin-bottom: 20px;
+            }
+
+            .no-print {
+                display: block;
+            }
+        }
+
+        /* CRITICAL: Print styles for exact 8x6 inch labels */
+        @media print {
+            /* Force exact page dimensions - 6x8 inches (portrait) */
+            @page {
+                size: 8in 11in;
+                margin: 0;
+                padding: 0;
+            }
+
+            /* Hide all non-label content */
+            .no-print {
+                display: none !important;
+                visibility: hidden !important;
+            }
+
+            /* Reset body for print */
+            body {
+                margin: 0 !important;
+                padding: 0 !important;
+                background: white !important;
+                font-family: Arial, sans-serif !important;
+                -webkit-print-color-adjust: exact !important;
+                color-adjust: exact !important;
+            }
+
+            /* Each label takes exactly one page */
+            .shipping-label {
+                width: 8in !important;
+                height: 11in !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                border: none !important;
+                border-radius: 0 !important;
+                background: white !important;
+                page-break-after: always !important;
+                page-break-inside: avoid !important;
+                box-shadow: none !important;
+                overflow: hidden !important;
+                position: relative !important;
+                display: block !important;
+            }
+
+            /* Remove page break after last label */
+            .shipping-label:last-child {
+                page-break-after: avoid !important;
+            }
+        }
+
+        /* Label layout styles (both screen and print) */
+        .shipping-label {
+            width: 8in;
+            height: 11in;
+            display: flex;
+            flex-direction: column;
+            font-family: Arial, sans-serif;
+            color: #000;
+            background: white;
+            border: 2px solid #333;
+            margin-bottom: 20px;
+        }
+
+        /* Header section with logo and title */
+        .label-header {
+            background: #f8f9fa;
+            border-bottom: 2px solid #333;
+            padding: 12px 16px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+        .logo {
+            height: 32px;
+            width: auto;
+            margin-bottom: 4px;
+        }
+
+        .company-name {
+            font-size: 18px;
+            font-weight: bold;
+            color: #e53e3e;
+            margin: 0;
+        }
+
+        /* Main content area */
+        .label-content {
+            flex: 1;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Customer and delivery info section */
+        .info-section {
+            margin-bottom: 16px;
+        }
+
+        .delivery-date {
+            font-size: 14px;
+            font-weight: bold;
+            text-align: center;
+            background: #e3f2fd;
+            padding: 8px;
+            border-radius: 4px;
+            margin-bottom: 12px;
+            border: 1px solid #1976d2;
+        }
+
+        .customer-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .customer-name {
+            font-size: 16px;
+            font-weight: bold;
+            color: #000;
+        }
+
+        .order-id {
+            font-size: 12px;
+            background: #fff3cd;
+            padding: 4px 8px;
+            border-radius: 4px;
+            text-align: center;
+            border: 1px solid #ffc107;
+        }
+
+        .driver-info {
+            font-size: 12px;
+            color: #666;
+            text-align: center;
+            margin-bottom: 8px;
+        }
+
+        /* Daily meals grid */
+        .meals-grid {
+            flex: 1;
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .day-section {
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 6px;
+            background: #fafafa;
+        }
+
+        .day-header {
+            font-size: 10px;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 4px;
+            color: #333;
+            background: #e9ecef;
+            padding: 2px;
+            border-radius: 2px;
+        }
+
+        .meal-item {
+            font-size: 8px;
+            margin-bottom: 2px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1px 2px;
+            background: white;
+            border-radius: 2px;
+        }
+
+        .meal-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .meal-type {
+            font-weight: bold;
+            color: #495057;
+        }
+
+        .recipe-name {
+            color: #6c757d;
+            font-size: 7px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .meal-quantity {
+            font-weight: bold;
+            color: #000;
+            background: #f8f9fa;
+            padding: 1px 4px;
+            border-radius: 2px;
+            font-size: 8px;
+            min-width: 16px;
+            text-align: center;
+        }
+
+        /* Footer section */
+        .label-footer {
+            border-top: 1px solid #ddd;
+            padding: 8px 16px;
+            background: #f8f9fa;
+            flex-shrink: 0;
+        }
+
+        .delivery-instructions {
+            font-size: 10px;
+            color: #495057;
+            margin-bottom: 4px;
+        }
+
+        .instructions-text {
+            background: #fff3cd;
+            padding: 4px 6px;
+            border-radius: 3px;
+            border: 1px solid #ffc107;
+            font-weight: 500;
+        }
+
+        .label-meta {
+            font-size: 8px;
+            color: #6c757d;
+            text-align: center;
+            margin-top: 4px;
+        }
+
+        /* Utility classes */
+        .text-center { text-align: center; }
+        .font-bold { font-weight: bold; }
+        .text-sm { font-size: 12px; }
+        .text-xs { font-size: 10px; }
+        .mb-2 { margin-bottom: 8px; }
+        .mb-4 { margin-bottom: 16px; }
+    </style>
+</head>
+<body>
+    <!-- Screen-only preview header -->
+    <div class="no-print preview-container">
+        <div class="preview-header">
+            <h1 style="font-size: 24px; font-weight: bold; margin-bottom: 8px; color: #333;">
+                Vista Previa - Etiquetas de Envío 6x8"
+            </h1>
+            <p style="color: #666; margin-bottom: 16px;">
+                Estas etiquetas están optimizadas para impresión en formato 6x8 pulgadas (portrait).
+                Usa Ctrl+P para imprimir.
+            </p>
+            <div style="background: #e3f2fd; padding: 12px; border-radius: 6px; border: 1px solid #1976d2;">
+                <p style="font-size: 14px; color: #1565c0; margin-bottom: 8px;">
+                    <strong>Instrucciones de Impresión:</strong>
+                </p>
+                <ul style="color: #1976d2; font-size: 12px; margin-left: 20px;">
+                    <li>Configura tu impresora para papel de 8x6 pulgadas</li>
+                    <li>Desactiva márgenes del navegador (selecciona "Ninguno")</li>
+                    <li>Asegúrate de que la escala esté en 100%</li>
+                    <li>Habilita "Imprimir fondos" para colores</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sample labels for demonstration -->
+    <div class="labels-grid">
+        <!-- Label 1 -->
+        <div class="shipping-label">
+            <div class="label-header">
+                <img src="/logoholadietagif.gif" alt="Hola Dieta" class="logo" 
+                     onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                <h1 class="company-name" style="display: none;">🥗 Hola Dieta</h1>
+            </div>
+
+            <div class="label-content">
+                <div class="info-section">
+                    <div class="delivery-date">
+                        Viernes, 17 de Enero 2025
+                    </div>
+
+                    <div class="customer-info">
+                        <div>
+                            <div class="customer-name">María González López</div>
+                            <div style="font-size: 10px; color: #666; margin-top: 2px;">
+                                📞 +52 55 1234 5678
+                            </div>
+                        </div>
+                        <div class="order-id">
+                            Pedido: O123
+                        </div>
+                    </div>
+
+                    <div class="driver-info">
+                        <strong>Repartidor:</strong> Carlos Mendoza
+                    </div>
+                </div>
+
+                <div class="meals-grid">
+                    <div class="day-section">
+                        <div class="day-header">LUN</div>
+                        <div class="meal-item">
+                            <div class="meal-info">
+                                <div class="meal-type">Desayuno</div>
+                                <div class="recipe-name">Avena con Fruta</div>
+                            </div>
+                            <div class="meal-quantity">1</div>
+                        </div>
+                        <div class="meal-item">
+                            <div class="meal-info">
+                                <div class="meal-type">Comida</div>
+                                <div class="recipe-name">Pollo Teriyaki</div>
+                            </div>
+                            <div class="meal-quantity">1</div>
+                        </div>
+                        <div class="meal-item">
+                            <div class="meal-info">
+                                <div class="meal-type">Cena</div>
+                                <div class="recipe-name">Salmón Grillado</div>
+                            </div>
+                            <div class="meal-quantity">1</div>
+                        </div>
+                    </div>
+
+                    <div class="day-section">
+                        <div class="day-header">MAR</div>
+                        <div class="meal-item">
+                            <div class="meal-info">
+                                <div class="meal-type">Desayuno</div>
+                                <div class="recipe-name">Yogurt Griego</div>
+                            </div>
+                            <div class="meal-quantity">1</div>
+                        </div>
+                        <div class="meal-item">
+                            <div class="meal-info">
+                                <div class="meal-type">Comida</div>
+                                <div class="recipe-name">Ensalada César</div>
+                            </div>
+                            <div class="meal-quantity">1</div>
+                        </div>
+                        <div class="meal-item">
+                            <div class="meal-info">
+                                <div class="meal-type">Cena</div>
+                                <div class="recipe-name">Pasta Integral</div>
+                            </div>
+                            <div class="meal-quantity">1</div>
+                        </div>
+                    </div>
+
+                    <div class="day-section">
+                        <div class="day-header">MIÉ</div>
+                        <div class="meal-item">
+                            <div class="meal-info">
+                                <div class="meal-type">Desayuno</div>
+                                <div class="recipe-name">Smoothie Verde</div>
+                            </div>
+                            <div class="meal-quantity">1</div>
+                        </div>
+                        <div class="meal-item">
+                            <div class="meal-info">
+                                <div class="meal-type">Comida</div>
+                                <div class="recipe-name">Tacos de Pescado</div>
+                            </div>
+                            <div class="meal-quantity">1</div>
+                        </div>
+                        <div class="meal-item">
+                            <div class="meal-info">
+                                <div class="meal-type">Cena</div>
+                                <div class="recipe-name">Quinoa Bowl</div>
+                            </div>
+                            <div class="meal-quantity">1</div>
+                        </div>
+                    </div>
+
+                    <div class="day-section">
+                        <div class="day-header">JUE</div>
+                        <div class="meal-item">
+                            <div class="meal-info">
+                                <div class="meal-type">Desayuno</div>
+                                <div class="recipe-name">Huevos Revueltos</div>
+                            </div>
+                            <div class="meal-quantity">1</div>
+                        </div>
+                        <div class="meal-item">
+                            <div class="meal-info">
+                                <div class="meal-type">Comida</div>
+                                <div class="recipe-name">Wrap de Pollo</div>
+                            </div>
+                            <div class="meal-quantity">1</div>
+                        </div>
+                        <div class="meal-item">
+                            <div class="meal-info">
+                                <div class="meal-type">Cena</div>
+                                <div class="recipe-name">Sopa de Verduras</div>
+                            </div>
+                            <div class="meal-quantity">1</div>
+                        </div>
+                    </div>
+
+                    <div class="day-section">
+                        <div class="day-header">VIE</div>
+                        <div class="meal-item">
+                            <div class="meal-info">
+                                <div class="meal-type">Desayuno</div>
+                                <div class="recipe-name">Tostadas Aguacate</div>
+                            </div>
+                            <div class="meal-quantity">1</div>
+                        </div>
+                        <div class="meal-item">
+                            <div class="meal-info">
+                                <div class="meal-type">Comida</div>
+                                <div class="recipe-name">Pechuga Empanizada</div>
+                            </div>
+                            <div class="meal-quantity">1</div>
+                        </div>
+                        <div class="meal-item">
+                            <div class="meal-info">
+                                <div class="meal-type">Cena</div>
+                                <div class="recipe-name">Ensalada Mixta</div>
+                            </div>
+                            <div class="meal-quantity">1</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="label-footer">
+                <div class="delivery-instructions">
+                    <strong>Instrucciones:</strong>
+                    <div class="instructions-text">
+                        Tocar timbre 2 veces. Dejar en recepción si no hay respuesta.
+                    </div>
+                </div>
+                <div class="label-meta">
+                    Total: 15 platillos | Plan: Balance | Generado: 17/01/2025
+                </div>
+            </div>
+        </div>
+
+        <!-- Label 2 -->
+        <div class="shipping-label">
+            <div class="label-header">
+                <img src="/logoholadietagif.gif" alt="Hola Dieta" class="logo" 
+                     onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                <h1 class="company-name" style="display: none;">🥗 Hola Dieta</h1>
+            </div>
+
+            <div class="label-content">
+                <div class="info-section">
+                    <div class="delivery-date">
+                        Viernes, 17 de Enero 2025
+                    </div>
+
+                    <div class="customer-info">
+                        <div>
+                            <div class="customer-name">Roberto Silva Martínez</div>
+                            <div style="font-size: 10px; color: #666; margin-top: 2px;">
+                                📞 +52 55 9876 5432
+                            </div>
+                        </div>
+                        <div class="order-id">
+                            Pedido: O124
+                        </div>
+                    </div>
+
+                    <div class="driver-info">
+                        <strong>Repartidor:</strong> Ana Rodríguez
+                    </div>
+                </div>
+
+                <div class="meals-grid">
+                    <div class="day-section">
+                        <div class="day-header">LUN</div>
+                        <div class="meal-item">
+                            <div class="meal-info">
+                                <div class="meal-type">Desayuno</div>
+                                <div class="recipe-name">Proteína Shake</div>
+                            </div>
+                            <div class="meal-quantity">1</div>
+                        </div>
+                        <div class="meal-item">
+                            <div class="meal-info">
+                                <div class="meal-type">Comida</div>
+                                <div class="recipe-name">Pechuga Fitness</div>
+                            </div>
+                            <div class="meal-quantity">2</div>
+                        </div>
+                        <div class="meal-item">
+                            <div class="meal-info">
+                                <div class="meal-type">Cena</div>
+                                <div class="recipe-name">Atún con Verduras</div>
+                            </div>
+                            <div class="meal-quantity">1</div>
+                        </div>
+                    </div>
+
+                    <div class="day-section">
+                        <div class="day-header">MAR</div>
+                        <div class="meal-item">
+                            <div class="meal-info">
+                                <div class="meal-type">Desayuno</div>
+                                <div class="recipe-name">Claras de Huevo</div>
+                            </div>
+                            <div class="meal-quantity">1</div>
+                        </div>
+                        <div class="meal-item">
+                            <div class="meal-info">
+                                <div class="meal-type">Comida</div>
+                                <div class="recipe-name">Res Magra</div>
+                            </div>
+                            <div class="meal-quantity">1</div>
+                        </div>
+                        <div class="meal-item">
+                            <div class="meal-info">
+                                <div class="meal-type">Cena</div>
+                                <div class="recipe-name">Pollo al Vapor</div>
+                            </div>
+                            <div class="meal-quantity">1</div>
+                        </div>
+                    </div>
+
+                    <div class="day-section">
+                        <div class="day-header">MIÉ</div>
+                        <div class="meal-item">
+                            <div class="meal-info">
+                                <div class="meal-type">Desayuno</div>
+                                <div class="recipe-name">Avena Proteica</div>
+                            </div>
+                            <div class="meal-quantity">1</div>
+                        </div>
+                        <div class="meal-item">
+                            <div class="meal-info">
+                                <div class="meal-type">Comida</div>
+                                <div class="recipe-name">Salmón Fitness</div>
+                            </div>
+                            <div class="meal-quantity">1</div>
+                        </div>
+                        <div class="meal-item">
+                            <div class="meal-info">
+                                <div class="meal-type">Cena</div>
+                                <div class="recipe-name">Ensalada Proteica</div>
+                            </div>
+                            <div class="meal-quantity">1</div>
+                        </div>
+                    </div>
+
+                    <div class="day-section">
+                        <div class="day-header">JUE</div>
+                        <div class="meal-item">
+                            <div class="meal-info">
+                                <div class="meal-type">Desayuno</div>
+                                <div class="recipe-name">Batido Verde</div>
+                            </div>
+                            <div class="meal-quantity">1</div>
+                        </div>
+                        <div class="meal-item">
+                            <div class="meal-info">
+                                <div class="meal-type">Comida</div>
+                                <div class="recipe-name">Pavo al Horno</div>
+                            </div>
+                            <div class="meal-quantity">1</div>
+                        </div>
+                        <div class="meal-item">
+                            <div class="meal-info">
+                                <div class="meal-type">Cena</div>
+                                <div class="recipe-name">Pescado Blanco</div>
+                            </div>
+                            <div class="meal-quantity">1</div>
+                        </div>
+                    </div>
+
+                    <div class="day-section">
+                        <div class="day-header">VIE</div>
+                        <div class="meal-item">
+                            <div class="meal-info">
+                                <div class="meal-type">Desayuno</div>
+                                <div class="recipe-name">Tortilla Fitness</div>
+                            </div>
+                            <div class="meal-quantity">1</div>
+                        </div>
+                        <div class="meal-item">
+                            <div class="meal-info">
+                                <div class="meal-type">Comida</div>
+                                <div class="recipe-name">Pollo Marinado</div>
+                            </div>
+                            <div class="meal-quantity">1</div>
+                        </div>
+                        <div class="meal-item">
+                            <div class="meal-info">
+                                <div class="meal-type">Cena</div>
+                                <div class="recipe-name">Verduras al Vapor</div>
+                            </div>
+                            <div class="meal-quantity">1</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="label-footer">
+                <div class="delivery-instructions">
+                    <strong>Instrucciones:</strong>
+                    <div class="instructions-text">
+                        Entregar en oficina, piso 3. Preguntar por Roberto en recepción.
+                    </div>
+                </div>
+                <div class="label-meta">
+                    Total: 18 platillos | Plan: Fitness | Generado: 17/01/2025
+                </div>
+            </div>
+        </div>
+
+        <!-- Label 3 -->
+        <div class="shipping-label">
+            <div class="label-header">
+                <img src="/logoholadietagif.gif" alt="Hola Dieta" class="logo" 
+                     onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                <h1 class="company-name" style="display: none;">🥗 Hola Dieta</h1>
+            </div>
+
+            <div class="label-content">
+                <div class="info-section">
+                    <div class="delivery-date">
+                        Viernes, 17 de Enero 2025
+                    </div>
+
+                    <div class="customer-info">
+                        <div>
+                            <div class="customer-name">Carmen Jiménez Ruiz</div>
+                            <div style="font-size: 10px; color: #666; margin-top: 2px;">
+                                📞 +52 55 5555 1234
+                            </div>
+                        </div>
+                        <div class="order-id">
+                            Pedido: O125
+                        </div>
+                    </div>
+
+                    <div class="driver-info">
+                        <strong>Repartidor:</strong> Luis Hernández
+                    </div>
+                </div>
+
+                <div class="meals-grid">
+                    <div class="day-section">
+                        <div class="day-header">LUN</div>
+                        <div class="meal-item">
+                            <div class="meal-info">
+                                <div class="meal-type">Desayuno</div>
+                                <div class="recipe-name">Huevos Keto</div>
+                            </div>
+                            <div class="meal-quantity">1</div>
+                        </div>
+                        <div class="meal-item">
+                            <div class="meal-info">
+                                <div class="meal-type">Comida</div>
+                                <div class="recipe-name">Carne Asada</div>
+                            </div>
+                            <div class="meal-quantity">1</div>
+                        </div>
+                        <div class="meal-item">
+                            <div class="meal-info">
+                                <div class="meal-type">Cena</div>
+                                <div class="recipe-name">Aguacate Relleno</div>
+                            </div>
+                            <div class="meal-quantity">1</div>
+                        </div>
+                    </div>
+
+                    <div class="day-section">
+                        <div class="day-header">MAR</div>
+                        <div class="meal-item">
+                            <div class="meal-info">
+                                <div class="meal-type">Desayuno</div>
+                                <div class="recipe-name">Café Bulletproof</div>
+                            </div>
+                            <div class="meal-quantity">1</div>
+                        </div>
+                        <div class="meal-item">
+                            <div class="meal-info">
+                                <div class="meal-type">Comida</div>
+                                <div class="recipe-name">Salmón Keto</div>
+                            </div>
+                            <div class="meal-quantity">1</div>
+                        </div>
+                        <div class="meal-item">
+                            <div class="meal-info">
+                                <div class="meal-type">Cena</div>
+                                <div class="recipe-name">Brócoli con Queso</div>
+                            </div>
+                            <div class="meal-quantity">1</div>
+                        </div>
+                    </div>
+
+                    <div class="day-section">
+                        <div class="day-header">MIÉ</div>
+                        <div class="meal-item">
+                            <div class="meal-info">
+                                <div class="meal-type">Desayuno</div>
+                                <div class="recipe-name">Omelette Keto</div>
+                            </div>
+                            <div class="meal-quantity">1</div>
+                        </div>
+                        <div class="meal-item">
+                            <div class="meal-info">
+                                <div class="meal-type">Comida</div>
+                                <div class="recipe-name">Pollo con Espinacas</div>
+                            </div>
+                            <div class="meal-quantity">1</div>
+                        </div>
+                        <div class="meal-item">
+                            <div class="meal-info">
+                                <div class="meal-type">Cena</div>
+                                <div class="recipe-name">Ensalada César</div>
+                            </div>
+                            <div class="meal-quantity">1</div>
+                        </div>
+                    </div>
+
+                    <div class="day-section">
+                        <div class="day-header">JUE</div>
+                        <div class="meal-item">
+                            <div class="meal-info">
+                                <div class="meal-type">Desayuno</div>
+                                <div class="recipe-name">Yogurt Griego</div>
+                            </div>
+                            <div class="meal-quantity">1</div>
+                        </div>
+                        <div class="meal-item">
+                            <div class="meal-info">
+                                <div class="meal-type">Comida</div>
+                                <div class="recipe-name">Atún con Aguacate</div>
+                            </div>
+                            <div class="meal-quantity">1</div>
+                        </div>
+                        <div class="meal-item">
+                            <div class="meal-info">
+                                <div class="meal-type">Cena</div>
+                                <div class="recipe-name">Verduras Asadas</div>
+                            </div>
+                            <div class="meal-quantity">1</div>
+                        </div>
+                    </div>
+
+                    <div class="day-section">
+                        <div class="day-header">VIE</div>
+                        <div class="meal-item">
+                            <div class="meal-info">
+                                <div class="meal-type">Desayuno</div>
+                                <div class="recipe-name">Smoothie Proteico</div>
+                            </div>
+                            <div class="meal-quantity">1</div>
+                        </div>
+                        <div class="meal-item">
+                            <div class="meal-info">
+                                <div class="meal-type">Comida</div>
+                                <div class="recipe-name">Pescado al Limón</div>
+                            </div>
+                            <div class="meal-quantity">1</div>
+                        </div>
+                        <div class="meal-item">
+                            <div class="meal-info">
+                                <div class="meal-type">Cena</div>
+                                <div class="recipe-name">Champiñones Rellenos</div>
+                            </div>
+                            <div class="meal-quantity">1</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="label-footer">
+                <div class="delivery-instructions">
+                    <strong>Instrucciones:</strong>
+                    <div class="instructions-text">
+                        Casa azul con portón blanco. Dejar con el portero.
+                    </div>
+                </div>
+                <div class="label-meta">
+                    Total: 15 platillos | Plan: Low Carb | Generado: 17/01/2025
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Screen-only instructions -->
+    <div class="no-print" style="max-width: 800px; margin: 40px auto; padding: 20px; background: white; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+        <h2 style="font-size: 20px; font-weight: bold; margin-bottom: 16px; color: #333;">
+            Instrucciones de Uso
+        </h2>
+        
+        <div style="background: #f8f9fa; padding: 16px; border-radius: 6px; margin-bottom: 16px;">
+            <h3 style="font-size: 16px; font-weight: bold; margin-bottom: 8px; color: #495057;">
+                Para Impresión Correcta:
+            </h3>
+            <ol style="color: #6c757d; margin-left: 20px; line-height: 1.6;">
+                <li>Abre el diálogo de impresión (Ctrl+P o Cmd+P)</li>
+                <li>Selecciona tu impresora de etiquetas o impresora estándar</li>
+                <li>Establece márgenes en "Ninguno" o "0"</li>
+                <li>Asegúrate de que la escala esté en "100%" (sin ajuste)</li>
+                <li>Habilita "Imprimir fondos" o "Print backgrounds" para colores</li>
+            </ol>
+        </div>
+
+        <div style="background: #fff3cd; padding: 16px; border-radius: 6px; border: 1px solid #ffc107;">
+            <h3 style="font-size: 16px; font-weight: bold; margin-bottom: 8px; color: #856404;">
+                Notas Importantes:
+            </h3>
+            <ul style="color: #856404; margin-left: 20px; line-height: 1.6;">
+                <li>Cada etiqueta se imprimirá en una página separada</li>
+                <li>Las dimensiones son exactamente 6x8 pulgadas según CSS @page</li>
+                <li>Los colores se mantendrán en la impresión si está habilitado</li>
+                <li>Prueba con una etiqueta antes de imprimir en lote</li>
+            </ul>
+        </div>
+
+        <div style="margin-top: 20px; text-align: center;">
+        </div>
+    </div>
+
+    <script>
+        // JavaScript for enhanced print functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            // Handle logo loading errors gracefully
+            const logos = document.querySelectorAll('.logo');
+            logos.forEach(logo => {
+                logo.addEventListener('error', function() {
+                    this.style.display = 'none';
+                    const fallback = this.nextElementSibling;
+                    if (fallback && fallback.classList.contains('company-name')) {
+                        fallback.style.display = 'block';
+                    }
+                });
+            });
+
+            // Print optimization
+            window.addEventListener('beforeprint', function() {
+                console.log('Preparing labels for print...');
+                // Any pre-print adjustments can go here
+            });
+
+            window.addEventListener('afterprint', function() {
+                console.log('Print job completed');
+                // Any post-print cleanup can go here
+            });
+        });
+
+        // Function to dynamically create labels from data
+        function createLabel(labelData) {
+            const labelHTML = `
+                <div class="shipping-label">
+                    <div class="label-header">
+                        <img src="/logoholadietagif.gif" alt="Hola Dieta" class="logo" 
+                             onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                        <h1 class="company-name" style="display: none;">🥗 Hola Dieta</h1>
+                    </div>
+
+                    <div class="label-content">
+                        <div class="info-section">
+                            <div class="delivery-date">
+                                ${labelData.delivery_date}
+                            </div>
+
+                            <div class="customer-info">
+                                <div>
+                                    <div class="customer-name">${labelData.customer_name}</div>
+                                    <div style="font-size: 10px; color: #666; margin-top: 2px;">
+                                        📞 ${labelData.customer_phone}
+                                    </div>
+                                </div>
+                                <div class="order-id">
+                                    Pedido: ${labelData.order_id}
+                                </div>
+                            </div>
+
+                            <div class="driver-info">
+                                <strong>Repartidor:</strong> ${labelData.driver_name || 'Sin asignar'}
+                            </div>
+                        </div>
+
+                        <div class="meals-grid">
+                            ${Object.entries(labelData.items_by_day).map(([day, items]) => `
+                                <div class="day-section">
+                                    <div class="day-header">${day.substring(0, 3).toUpperCase()}</div>
+                                    ${items.map(item => `
+                                        <div class="meal-item">
+                                            <div class="meal-info">
+                                                <div class="meal-type">${item.meal_type}</div>
+                                                <div class="recipe-name">${item.recipe_name}</div>
+                                            </div>
+                                            <div class="meal-quantity">${item.quantity}</div>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <div class="label-footer">
+                        ${labelData.delivery_instructions ? `
+                            <div class="delivery-instructions">
+                                <strong>Instrucciones:</strong>
+                                <div class="instructions-text">
+                                    ${labelData.delivery_instructions}
+                                </div>
+                            </div>
+                        ` : ''}
+                        <div class="label-meta">
+                            Total: ${labelData.total_items} platillos | Generado: ${new Date().toLocaleDateString('es-ES')}
+                        </div>
+                    </div>
+                </div>
+            `;
+            return labelHTML;
+        }
+
+        // Example usage:
+        // const labelData = {
+        //     delivery_date: "Viernes, 17 de Enero 2025",
+        //     customer_name: "Juan Pérez",
+        //     customer_phone: "+52 55 1234 5678",
+        //     order_id: "O126",
+        //     driver_name: "María García",
+        //     total_items: 15,
+        //     delivery_instructions: "Tocar timbre 3 veces",
+        //     items_by_day: {
+        //         "Lunes": [
+        //             { meal_type: "Desayuno", recipe_name: "Avena", quantity: 1 },
+        //             { meal_type: "Comida", recipe_name: "Pollo", quantity: 1 }
+        //         ]
+        //     }
+        // };
+        // document.body.insertAdjacentHTML('beforeend', createLabel(labelData));
+    </script>
+</body>
+</html>

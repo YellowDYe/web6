@@ -1,0 +1,38 @@
+{
+  "timestamp": "2025-10-24T19:09:22.210Z",
+  "dryRun": false,
+  "statistics": {
+    "total": 3,
+    "successful": 0,
+    "failed": 3,
+    "skipped": 0,
+    "errors": [
+      {
+        "user": "victor.grigorow@gmail.com",
+        "error": "Database error creating new user"
+      },
+      {
+        "user": "jouvegas@gmail.com",
+        "error": "Database error creating new user"
+      },
+      {
+        "user": "eduardo.castillomonares@gmail.com",
+        "error": "Database error creating new user"
+      }
+    ]
+  },
+  "errors": [
+    {
+      "user": "victor.grigorow@gmail.com",
+      "error": "Database error creating new user"
+    },
+    {
+      "user": "jouvegas@gmail.com",
+      "error": "Database error creating new user"
+    },
+    {
+      "user": "eduardo.castillomonares@gmail.com",
+      "error": "Database error creating new user"
+    }
+  ]
+}
